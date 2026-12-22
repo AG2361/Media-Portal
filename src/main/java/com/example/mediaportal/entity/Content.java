@@ -53,6 +53,7 @@ public abstract class Content {
 
     protected void setTitle(String title) {
         this.title = title;
+        this.updatedAt = Instant.now();
     }
 
     public Long getId() {
