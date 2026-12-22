@@ -1,5 +1,6 @@
 package com.example.mediaportal;
 
+import com.example.mediaportal.repository.CommentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,9 @@ public abstract class AbstractApiTest {
     @Autowired
     protected JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    protected CommentRepository commentRepository;
+
     protected MockMvc mockMvc;
 
     @BeforeEach
@@ -32,7 +36,8 @@ public abstract class AbstractApiTest {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .defaultResponseCharacterEncoding(StandardCharsets.UTF_8)
                 .build();
-        // каждый тест начинается с пустой базы
+        // каждый тест начинается с пустых баз
+        commentRepository.deleteAll();
         jdbcTemplate.update("delete from content");
     }
 

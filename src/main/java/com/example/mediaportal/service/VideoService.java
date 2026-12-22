@@ -18,10 +18,13 @@ public class VideoService {
 
     private final VideoRepository videoRepository;
     private final VideoMapper videoMapper;
+    private final CommentService commentService;
 
-    public VideoService(VideoRepository videoRepository, VideoMapper videoMapper) {
+    public VideoService(VideoRepository videoRepository, VideoMapper videoMapper,
+                        CommentService commentService) {
         this.videoRepository = videoRepository;
         this.videoMapper = videoMapper;
+        this.commentService = commentService;
     }
 
     @Transactional
@@ -51,6 +54,9 @@ public class VideoService {
     @Transactional
     public void delete(Long id) {
         videoRepository.delete(findVideo(id));
+        // сначала удаляем из PostgreSQL: если не получится, комментарии останутся на месте
+        videoRepository.flush();
+        commentService.deleteByContentId(id);
     }
 
     private Video findVideo(Long id) {

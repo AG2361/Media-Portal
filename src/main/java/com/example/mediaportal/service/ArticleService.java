@@ -18,10 +18,13 @@ public class ArticleService {
 
     private final ArticleRepository articleRepository;
     private final ArticleMapper articleMapper;
+    private final CommentService commentService;
 
-    public ArticleService(ArticleRepository articleRepository, ArticleMapper articleMapper) {
+    public ArticleService(ArticleRepository articleRepository, ArticleMapper articleMapper,
+                          CommentService commentService) {
         this.articleRepository = articleRepository;
         this.articleMapper = articleMapper;
+        this.commentService = commentService;
     }
 
     @Transactional
@@ -51,6 +54,9 @@ public class ArticleService {
     @Transactional
     public void delete(Long id) {
         articleRepository.delete(findArticle(id));
+        // сначала удаляем из PostgreSQL: если не получится, комментарии останутся на месте
+        articleRepository.flush();
+        commentService.deleteByContentId(id);
     }
 
     private Article findArticle(Long id) {

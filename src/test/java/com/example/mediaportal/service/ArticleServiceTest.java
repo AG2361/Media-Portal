@@ -35,11 +35,14 @@ class ArticleServiceTest {
     @Mock
     private ArticleRepository articleRepository;
 
+    @Mock
+    private CommentService commentService;
+
     private ArticleService articleService;
 
     @BeforeEach
     void setUp() {
-        articleService = new ArticleService(articleRepository, new ArticleMapper());
+        articleService = new ArticleService(articleRepository, new ArticleMapper(), commentService);
     }
 
     @Test
@@ -111,6 +114,7 @@ class ArticleServiceTest {
         articleService.delete(1L);
 
         verify(articleRepository).delete(article);
+        verify(commentService).deleteByContentId(1L);
     }
 
     @Test

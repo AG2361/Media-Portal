@@ -32,11 +32,14 @@ class VideoServiceTest {
     @Mock
     private VideoRepository videoRepository;
 
+    @Mock
+    private CommentService commentService;
+
     private VideoService videoService;
 
     @BeforeEach
     void setUp() {
-        videoService = new VideoService(videoRepository, new VideoMapper());
+        videoService = new VideoService(videoRepository, new VideoMapper(), commentService);
     }
 
     @Test
@@ -107,6 +110,7 @@ class VideoServiceTest {
         videoService.delete(1L);
 
         verify(videoRepository).delete(video);
+        verify(commentService).deleteByContentId(1L);
     }
 
     @Test

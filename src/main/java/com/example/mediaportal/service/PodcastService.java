@@ -22,10 +22,13 @@ public class PodcastService {
 
     private final PodcastRepository podcastRepository;
     private final PodcastMapper podcastMapper;
+    private final CommentService commentService;
 
-    public PodcastService(PodcastRepository podcastRepository, PodcastMapper podcastMapper) {
+    public PodcastService(PodcastRepository podcastRepository, PodcastMapper podcastMapper,
+                          CommentService commentService) {
         this.podcastRepository = podcastRepository;
         this.podcastMapper = podcastMapper;
+        this.commentService = commentService;
     }
 
     @Transactional
@@ -57,6 +60,9 @@ public class PodcastService {
     @Transactional
     public void delete(Long id) {
         podcastRepository.delete(findPodcast(id));
+        // сначала удаляем из PostgreSQL: если не получится, комментарии останутся на месте
+        podcastRepository.flush();
+        commentService.deleteByContentId(id);
     }
 
     private void checkEpisodeNumbersAreUnique(List<EpisodeRequest> episodes) {

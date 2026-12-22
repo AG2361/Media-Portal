@@ -37,11 +37,14 @@ class PodcastServiceTest {
     @Mock
     private PodcastRepository podcastRepository;
 
+    @Mock
+    private CommentService commentService;
+
     private PodcastService podcastService;
 
     @BeforeEach
     void setUp() {
-        podcastService = new PodcastService(podcastRepository, new PodcastMapper());
+        podcastService = new PodcastService(podcastRepository, new PodcastMapper(), commentService);
     }
 
     @Test
@@ -129,6 +132,7 @@ class PodcastServiceTest {
         podcastService.delete(1L);
 
         verify(podcastRepository).delete(podcast);
+        verify(commentService).deleteByContentId(1L);
     }
 
     @Test

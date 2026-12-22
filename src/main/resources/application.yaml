@@ -12,3 +12,10 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 50
+  mongodb:
+    uri: mongodb://localhost:27018/media_portal
+  data:
+    mongodb:
+      auto-index-creation: true
+      representation:
+        big-decimal: decimal128

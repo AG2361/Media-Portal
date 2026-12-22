@@ -15,15 +15,32 @@ services:
       timeout: 3s
       retries: 20
 
+  mongo:
+    image: mongo:8
+    ports:
+      # без пароля, поэтому доступ только с этого компьютера
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   app:
     build: .
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/media_portal
+      SPRING_MONGODB_URI: mongodb://mongo:27017/media_portal
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
 
 volumes:
   postgres-data:
+  mongo-data:
